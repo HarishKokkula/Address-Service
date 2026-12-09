@@ -1,0 +1,6 @@
+com\k8s\address_service\AddressServiceApplication.class
+com\k8s\address_service\repository\AddressRepository.class
+com\k8s\address_service\service\AddressService.class
+com\k8s\address_service\entity\Address.class
+com\k8s\address_service\controller\AddressController.class
+com\k8s\address_service\dto\AddressRequest.class

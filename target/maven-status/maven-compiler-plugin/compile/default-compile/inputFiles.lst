@@ -1,0 +1,6 @@
+E:\Intellij-workspace\05-k8s\address-service\src\main\java\com\k8s\address_service\AddressServiceApplication.java
+E:\Intellij-workspace\05-k8s\address-service\src\main\java\com\k8s\address_service\controller\AddressController.java
+E:\Intellij-workspace\05-k8s\address-service\src\main\java\com\k8s\address_service\dto\AddressRequest.java
+E:\Intellij-workspace\05-k8s\address-service\src\main\java\com\k8s\address_service\entity\Address.java
+E:\Intellij-workspace\05-k8s\address-service\src\main\java\com\k8s\address_service\repository\AddressRepository.java
+E:\Intellij-workspace\05-k8s\address-service\src\main\java\com\k8s\address_service\service\AddressService.java
