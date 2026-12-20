@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+deployment/config/*.env
+deployment/secrets/*
