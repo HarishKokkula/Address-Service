@@ -1,38 +1,67 @@
-# ==========================================
-# STAGE 1: BUILD APPLICATION
-# ==========================================
 
+# ------------------------------------------
+# Stage 1: Build
+# ------------------------------------------
 FROM eclipse-temurin:25-jdk AS builder
 
 WORKDIR /workspace
 
-# Copy Maven configuration first for dependency caching
+# Copy Maven wrapper and project descriptor
 COPY mvnw pom.xml ./
 COPY .mvn/ .mvn/
 
-# Make Maven Wrapper executable
 RUN chmod +x mvnw
 
 # Download dependencies
-RUN ./mvnw -B dependency:go-offline
+RUN ./mvnw -B -DskipTests dependency:go-offline
 
-# Copy application source code
+# Copy application source
 COPY src/ src/
 
-# Build application and execute tests
-RUN ./mvnw -B clean package -Dmaven.test.skip=true
+# Build executable Spring Boot JAR
+RUN ./mvnw -B -DskipTests package
 
-# ==========================================
-# STAGE 2: RUNTIME APPLICATION
-# ==========================================
+# Ensure exactly one executable JAR is available
+RUN set -eux; \
+    JAR_COUNT="$(find target -maxdepth 1 -type f -name '*.jar' ! -name '*.jar.original' | wc -l)"; \
+    test "$JAR_COUNT" -eq 1; \
+    JAR_PATH="$(find target -maxdepth 1 -type f -name '*.jar' ! -name '*.jar.original' -print -quit)"; \
+    mkdir -p /out; \
+    cp "$JAR_PATH" /out/app.jar
 
-FROM eclipse-temurin:25-jre AS runtime
+
+# ------------------------------------------
+# Stage 2: Production Runtime
+# ------------------------------------------
+FROM eclipse-temurin:25-jre
 
 WORKDIR /app
 
+# Address Service runs on port 8081
+ENV SERVER_PORT=8081
 
+# Create a dedicated non-root user
+RUN groupadd --system --gid 10001 appgroup && \
+    useradd --system \
+    --uid 10001 \
+    --gid appgroup \
+    --home-dir /app \
+    --shell /usr/sbin/nologin \
+    appuser && \
+    mkdir -p /app /tmp && \
+    chown -R appuser:appgroup /app /tmp
 
-EXPOSE 8080
+# Copy only the executable application JAR
+COPY --from=builder --chown=appuser:appgroup /out/app.jar /app/app.jar
 
-ENTRYPOINT ["java", "-jar", "/app/student-service.jar"]
+# Container port
+EXPOSE 8081
 
+# Run as non-root
+USER 10001:10001
+
+# Graceful shutdown signal
+STOPSIGNAL SIGTERM
+
+# JVM configuration and application startup
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-XX:InitialRAMPercentage=25.0", "-jar", "/app/app.jar"]
